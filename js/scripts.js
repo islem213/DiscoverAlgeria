@@ -356,64 +356,107 @@ function getCategoryIcons(categories) {
     .join(' ');
 }
 
-document.querySelectorAll("#algeria-map-69-wilaya path")
-  .forEach(wilaya => {
-    wilaya.addEventListener("click", () => {
+const categoryLabelIcon = {
+  beach: '🏖️ Beach',
+  mountain: '⛰️ Mountain',
+  mosque: '🕌 Mosque / Church',
+  forest: '🌲 Forest & Nature'
+};
 
-      /* 🔵 Remove previous active wilaya */
-      document
-        .querySelectorAll("#algeria-map-69-wilaya path.active")
-        .forEach(w => w.classList.remove("active"));
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+}
 
-      /* 🔵 Activate current wilaya */
-      wilaya.classList.add("active");
+function defaultPanelHTML() {
+  return `
+    <div class="card-body">
+      <h5 class="card-title">Select a Wilaya</h5>
+      <p class="card-text text-muted">Click on a wilaya to see touristic places.</p>
+    </div>
+  `;
+}
 
-      const code = wilaya.id.replace("wilaya-", "");
-      const nameLatin = wilaya.dataset.nameLatin;
-      const nameArabic = wilaya.dataset.nameAr;
-      const places = tourismData[code] || [];
+function renderWilayaCard({ code, nameLatin, nameArabic, places, categories }) {
+  const chips = Array.from(categories)
+    .map(cat => `<span class="category-chip">${categoryLabelIcon[cat] || escapeHtml(cat)}</span>`)
+    .join('');
 
-      const categories = detectCategories(places);
-      const categoryIcons = getCategoryIcons(categories);
-
-      /* 🔵 Render Bootstrap card */
-      infoPanel.innerHTML = `
-        <div class="card-body">
-          <h5 class="card-title">${nameLatin}</h5>
-          <h6 class="card-subtitle mb-3 text-muted">${nameArabic}</h6>
-
-          <div class="mb-3">
-            <small class="text-muted">
-              <strong>${places.length}</strong> location${places.length !== 1 ? 's' : ''}
-            </small>
-            ${categoryIcons ? `<div class="mt-2">${categoryIcons}</div>` : ''}
+  const rows = places.length === 0
+    ? '<p class="text-muted mb-0">No touristic places available.</p>'
+    : places.map(place => {
+        const isFav = isFavorite(code, place.name);
+        const placeIcon = getCategoryIcons(detectCategories([place]));
+        return `
+          <div class="place-item">
+            <span class="favorite-btn" data-wilaya="${escapeHtml(code)}" data-place="${escapeHtml(place.name)}" role="button" tabindex="0" aria-pressed="${isFav}" aria-label="Toggle favorite: ${escapeHtml(place.name)}">
+              ${isFav ? '⭐' : '☆'}
+            </span>
+            ${placeIcon ? `<span class="place-icon" aria-hidden="true">${placeIcon}</span>` : ''}
+            <a href="${place.url}" target="_blank" rel="noopener">${escapeHtml(place.name)}</a>
           </div>
+        `;
+      }).join('');
 
-          ${
-            places.length === 0
-              ? `<p class="text-muted">No touristic places available.</p>`
-              : places.map(place => {
-                  const isFav = isFavorite(code, place.name);
-                  return `
-                    <div class="mb-2 d-flex align-items-start gap-2">
-                      <span class="favorite-btn" data-wilaya="${code}" data-place="${place.name}" style="user-select: none; cursor: pointer; font-size: 1.2em; margin-top: 2px;">
-                        ${isFav ? '⭐' : '☆'}
-                      </span>
-                      <a href="${place.url}" target="_blank" class="fw-semibold">
-                        ${place.name}
-                      </a>
-                    </div>
-                  `;
-                }).join("")
-          }
+  return `
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <span class="badge bg-primary">Wilaya ${escapeHtml(code)}</span>
+          <h5 class="card-title mt-2 mb-0">${escapeHtml(nameLatin)}</h5>
+          ${nameArabic ? `<h6 class="card-subtitle text-muted mb-0">${escapeHtml(nameArabic)}</h6>` : ''}
         </div>
-      `;
-    });
-  });
+        <span class="badge bg-white text-dark border">${places.length} site${places.length !== 1 ? 's' : ''}</span>
+      </div>
+      <div class="d-flex flex-wrap gap-1 mb-3">
+        ${chips || '<span class="text-muted small">No category tags</span>'}
+      </div>
+      <div>${rows}</div>
+    </div>
+  `;
+}
 
-// Event handler for favorite button clicks
-infoPanel.addEventListener("click", (event) => {
-  const favoriteBtn = event.target.closest(".favorite-btn");
+function showWilaya(code) {
+  document.querySelectorAll('#algeria-map-69-wilaya path.selected')
+    .forEach(w => w.classList.remove('selected'));
+
+  const wilaya = document.getElementById(code);
+  if (!wilaya) return;
+
+  wilaya.classList.add('selected');
+
+  const nameLatin = wilaya.dataset.nameLatin || code;
+  const nameArabic = wilaya.dataset.nameAr || '';
+  const places = tourismData[code] || [];
+  const categories = detectCategories(places);
+
+  infoPanel.innerHTML = renderWilayaCard({ code, nameLatin, nameArabic, places, categories });
+}
+
+/* 🔵 Wilaya interactions: click + keyboard (Enter / Space) */
+document.querySelectorAll('#algeria-map-69-wilaya path').forEach(wilaya => {
+  wilaya.addEventListener('click', () => showWilaya(wilaya.id));
+
+  wilaya.setAttribute('tabindex', '0');
+  wilaya.setAttribute('role', 'button');
+  wilaya.setAttribute('aria-label', wilaya.dataset.nameLatin || `Wilaya ${wilaya.id}`);
+
+  wilaya.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      showWilaya(wilaya.id);
+    }
+  });
+});
+
+// Event handler for favorite button clicks (mouse + keyboard)
+function toggleFavorite(event) {
+  const favoriteBtn = event.target.closest('.favorite-btn');
   if (!favoriteBtn) return;
 
   const wilayaCode = favoriteBtn.dataset.wilaya;
@@ -422,9 +465,107 @@ infoPanel.addEventListener("click", (event) => {
   // Toggle favorite status
   if (isFavorite(wilayaCode, placeName)) {
     removeFavorite(wilayaCode, placeName);
-    favoriteBtn.textContent = "☆";
+    favoriteBtn.textContent = '☆';
+    favoriteBtn.setAttribute('aria-pressed', 'false');
   } else {
     addFavorite(wilayaCode, placeName);
-    favoriteBtn.textContent = "⭐";
+    favoriteBtn.textContent = '⭐';
+    favoriteBtn.setAttribute('aria-pressed', 'true');
+  }
+}
+
+infoPanel.addEventListener('click', toggleFavorite);
+infoPanel.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    const favoriteBtn = event.target.closest('.favorite-btn');
+    if (favoriteBtn) {
+      event.preventDefault();
+      toggleFavorite(event);
+    }
   }
 });
+
+/* 🔵 Search wilayas / places by name */
+const searchForm = document.getElementById('search-form');
+const searchInput = document.getElementById('search-input');
+const searchResultsInfo = document.getElementById('search-results-info');
+
+// Normalize for accent-insensitive matching ("Béni Abbès" matches "beni abbes")
+function normalize(str) {
+  return String(str).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
+function runSearch(raw) {
+  const q = normalize(raw.trim());
+  searchResultsInfo.style.display = 'none';
+  searchResultsInfo.innerHTML = '';
+
+  // Clear any selected wilaya before re-searching
+  document.querySelectorAll('#algeria-map-69-wilaya path.selected')
+    .forEach(w => w.classList.remove('selected'));
+
+  if (!q) {
+    infoPanel.innerHTML = defaultPanelHTML();
+    return;
+  }
+
+  const matches = [];
+  document.querySelectorAll('#algeria-map-69-wilaya path').forEach(wilaya => {
+    const code = wilaya.id;
+    const places = tourismData[code] || [];
+    const matchedPlaces = places.filter(p => normalize(p.name).includes(q));
+
+    const latin = normalize(wilaya.dataset.nameLatin || '');
+    const arabic = normalize(wilaya.dataset.nameAr || '');
+    const slug = normalize(wilaya.dataset.name || '');
+
+    if (latin.includes(q) || arabic.includes(q) || slug.includes(q) || matchedPlaces.length > 0) {
+      matches.push({ code, nameLatin: wilaya.dataset.nameLatin, nameArabic: wilaya.dataset.nameAr, places, matchedPlaces });
+    }
+  });
+
+  if (matches.length === 0) {
+    searchResultsInfo.innerHTML = `<div class="alert alert-danger py-2 px-3 mb-0">No wilaya or place matches “${escapeHtml(raw.trim())}”.</div>`;
+    searchResultsInfo.style.display = 'block';
+    infoPanel.innerHTML = defaultPanelHTML();
+    return;
+  }
+
+  searchResultsInfo.innerHTML = `
+    <div class="mb-2 fw-semibold">${matches.length} wilaya${matches.length !== 1 ? 's' : ''} matching “${escapeHtml(raw.trim())}”</div>
+    <div class="search-results-list">
+      ${matches.map(m => `
+        <button type="button" class="search-result-item" data-code="${m.code}">
+          <span class="result-name">${escapeHtml(m.nameLatin)}</span>
+          <span class="result-meta"> · ${m.places.length} place${m.places.length !== 1 ? 's' : ''}${m.matchedPlaces.length ? ` · ${escapeHtml(m.matchedPlaces.map(p => p.name).join(', '))}` : ''}</span>
+        </button>
+      `).join('')}
+    </div>
+  `;
+  searchResultsInfo.style.display = 'block';
+
+  // Selecting a result highlights the wilaya and (on mobile) brings the panel into view
+  searchResultsInfo.querySelectorAll('.search-result-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      showWilaya(btn.dataset.code);
+      if (window.innerWidth < 992) {
+        infoPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  });
+
+  // Auto-select the best match
+  showWilaya(matches[0].code);
+}
+
+if (searchForm) {
+  searchForm.addEventListener('submit', e => {
+    e.preventDefault();
+    runSearch(searchInput.value);
+  });
+
+  // Live-clear when the field is emptied
+  searchInput.addEventListener('input', () => {
+    if (!searchInput.value.trim()) runSearch('');
+  });
+}

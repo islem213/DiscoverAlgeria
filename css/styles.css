@@ -10889,3 +10889,235 @@ textarea.form-control-lg {
     text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
 }
 
+/* ==========================================================================
+   THEME OVERRIDES — Discover Algeria (Algeria national palette)
+   Appended after the vendored Bootstrap bundle (never edit lines 1-10821).
+   ========================================================================== */
+
+:root {
+  /* --- Algeria palette tokens --- */
+  --algeria-green: #0d7a4b;
+  --algeria-green-dark: #09603a;
+  --algeria-red: #c9262f;
+  --algeria-navy: #0e1a2b;
+  --algeria-sand: #f4efe6;
+  --algeria-sand-dark: #e8dfcc;
+  --algeria-ink: #1f2937;
+
+  /* --- Bootstrap semantic overrides --- */
+  --bs-primary: #0d7a4b;
+  --bs-primary-rgb: 13, 122, 75;
+  --bs-success: #0d7a4b;
+  --bs-success-rgb: 13, 122, 75;
+  --bs-danger: #c9262f;
+  --bs-danger-rgb: 201, 38, 47;
+  --bs-body-bg: #f4efe6;
+  --bs-body-bg-rgb: 244, 239, 230;
+  --bs-body-color: #1f2937;
+  --bs-body-color-rgb: 31, 41, 55;
+  --bs-link-color: #0d7a4b;
+  --bs-link-hover-color: #09603a;
+  --bs-border-color: #ddd2bd;
+  --bs-border-color-translucent: rgba(14, 26, 43, 0.12);
+  --bs-dark: #0e1a2b;
+  --bs-dark-rgb: 14, 26, 43;
+  --bs-light: #f4efe6;
+  --bs-light-rgb: 244, 239, 230;
+
+  /* --- Wilaya map states: sand fill, green hover, red selected, navy border --- */
+  --wilaya-default: #f4efe6;
+  --wilaya-hover: #0d7a4b;
+  --wilaya-active: #c9262f;
+  --wilaya-border: #0e1a2b;
+}
+
+/* Bootstrap 5.2 bundles hardcoded .btn-primary colors, so re-declare the
+   component variables to use the green palette. */
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #0d7a4b;
+  --bs-btn-border-color: #0d7a4b;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #09603a;
+  --bs-btn-hover-border-color: #075234;
+  --bs-btn-focus-shadow-rgb: 13, 122, 75;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #075234;
+  --bs-btn-active-border-color: #064a2e;
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: #0d7a4b;
+  --bs-btn-disabled-border-color: #0d7a4b;
+}
+
+/* Form + global focus states on the green palette */
+.form-control:focus,
+.form-select:focus {
+  border-color: rgba(13, 122, 75, 0.5);
+  box-shadow: 0 0 0 0.25rem rgba(13, 122, 75, 0.25);
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--algeria-green);
+  outline-offset: 2px;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+/* --- Navbar & footer (both pages) --- */
+.navbar {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 2px 12px rgba(14, 26, 43, 0.35);
+}
+.navbar-brand {
+  font-weight: 700;
+}
+.nav-link.active {
+  color: #fff;
+  border-bottom: 2px solid var(--algeria-red);
+}
+.site-footer {
+  color: #6b6e73;
+}
+
+/* --- Landing page --- */
+.hero {
+  background: linear-gradient(135deg, var(--algeria-navy) 0%, var(--algeria-green) 100%);
+  color: #fff;
+  border-radius: 1.25rem;
+  padding: 4rem 1.5rem;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.hero .lead {
+  color: rgba(255, 255, 255, 0.85);
+}
+.info-card {
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(14, 26, 43, 0.08);
+}
+.info-card .card-emoji {
+  font-size: 1.75rem;
+}
+.stat-number {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  color: var(--algeria-green);
+  line-height: 1.1;
+}
+.stat-label {
+  color: #6b6e73;
+  font-weight: 500;
+}
+
+/* --- Map shell --- */
+.map-shell {
+  background: linear-gradient(180deg, var(--algeria-sand-dark), #e3d8c0);
+  border-color: var(--bs-border-color);
+}
+
+/* Selected wilaya pulse */
+@keyframes wilaya-pulse {
+  0%, 100% { filter: drop-shadow(0 0 3px rgba(201, 38, 47, 0.45)); }
+  50% { filter: drop-shadow(0 0 12px rgba(201, 38, 47, 0.6)); }
+}
+#algeria-map-69-wilaya path.selected {
+  animation: wilaya-pulse 1.6s ease-in-out infinite;
+}
+#algeria-map-69-wilaya path:focus-visible {
+  outline: 3px solid var(--algeria-red);
+  outline-offset: -3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #algeria-map-69-wilaya path.selected {
+    animation: none;
+  }
+}
+
+/* --- Legend --- */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--algeria-ink);
+}
+.legend .swatch {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid rgba(14, 26, 43, 0.35);
+  margin-right: 0.35rem;
+  vertical-align: middle;
+}
+
+/* --- Search results --- */
+.search-results-list {
+  max-height: 40vh;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+}
+.search-result-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.6rem 0.9rem;
+  border: 0;
+  border-bottom: 1px solid #eee6d6;
+  background: transparent;
+}
+.search-result-item:hover,
+.search-result-item:focus-visible {
+  background: rgba(13, 122, 75, 0.07);
+}
+.search-result-item .result-name {
+  font-weight: 600;
+  color: var(--algeria-ink);
+}
+.search-result-item .result-meta {
+  color: #6b6e73;
+  font-size: 0.82rem;
+}
+
+/* --- Rich info panel --- */
+.category-chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 50rem;
+  background: rgba(13, 122, 75, 0.10);
+  color: var(--algeria-green-dark);
+}
+.place-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.5rem;
+  transition: background 0.15s ease;
+}
+.place-item:hover {
+  background: rgba(13, 122, 75, 0.06);
+}
+.place-item .place-icon {
+  font-size: 1.1em;
+}
+.place-item a {
+  color: var(--algeria-ink);
+  text-decoration: none;
+  font-weight: 500;
+}
+.place-item a:hover {
+  color: var(--algeria-green);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
